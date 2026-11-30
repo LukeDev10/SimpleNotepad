@@ -1,5 +1,20 @@
 # Simple Notepad
 
-A simple notepad!
-Write your .txt or .md files (no markdown preview support yet)
-Save and load functions
+A simple notepad, still evolving.
+
+## Features
+
+- Create, open and save `.txt` and `.md` files
+- Markdown preview
+
+## Requirements
+
+- Python 3
+- PySide6
+
+## How to run
+
+```bash
+pip install PySide6
+python main.py
+```
