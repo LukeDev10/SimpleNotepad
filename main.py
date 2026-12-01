@@ -1,4 +1,4 @@
-import sys
+import sys, re
 from PySide6.QtWidgets import (QApplication,QWidget,QFileDialog,
                                QPushButton,QPlainTextEdit,QMessageBox,
                                QHBoxLayout,QVBoxLayout,QTextBrowser)
@@ -15,8 +15,22 @@ plain = QPlainTextEdit() # text editor
 browser = QTextBrowser() # view in md
 path = None # set to null
 
-plain.setStyleSheet("border: 2px solid gray;")
-browser.setStyleSheet("border: 2px solid gray;")
+plain.setStyleSheet("border: 2px solid gray; font-size: 18px;")
+browser.setStyleSheet("border: 2px solid gray; font-size: 18px;")
+
+
+
+
+# func: keep extra blank lines in preview
+def lines(text):
+    parts = re.split(r"(```.*?```)", text, flags=re.DOTALL) # separate code blocks
+    for i in range(0, len(parts), 2): # only text outside code blocks
+        parts[i] = re.sub(
+            r"\n{2,}", # 1 or more blank lines
+            lambda m: "\n\n" + "&nbsp;\n\n" * (len(m.group()) - 1),
+            parts[i]
+        )
+    return "".join(parts)
 
 
 # function to open existing file
@@ -36,7 +50,7 @@ def open_file():
             with open(new_path, "r", encoding="utf-8") as archive: # open file
                 file = archive.read() # read file
                 plain.setPlainText(file) # write file content to editor
-                browser.setMarkdown(file)
+                browser.setMarkdown(lines(file))
         except UnicodeDecodeError:
             QMessageBox.warning(window, "Error", "File is not UTF-8")
             return # keep current file
@@ -86,7 +100,7 @@ def change_view(btn, plain, browser):
         plain.show()
         in_md = False
     else:
-        browser.setMarkdown(plain.toPlainText())
+        browser.setMarkdown(lines(plain.toPlainText()))
         btn.setText("View in txt")
         plain.hide()
         browser.show()
